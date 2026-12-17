@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Titan Tumble</title>
+<meta name="claude:search" content="Titan Tumble is a 3D party brawler test for 2 to 6 players on one screen, with bots filling empty seats. A giant robot lands on a floating sky arena; players carry glowing power cores to its feet to topple it while shoving each other to steal gold. Bright low-poly look with real 3D models, shadows and glow, like a couch party game or a cartoon boss fight.">
+<style>
+@font-face{font-family:Lilita;src:url(assets/fonts/LilitaOne.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--ink:#fff;--sun:#ffcf4a;--hot:#ff4d6d;--deep:#14123a;--panel:rgba(20,18,58,.78)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14123a;color:var(--ink);font:16px/1.4 Lilita,"Trebuchet MS",system-ui,sans-serif;letter-spacing:.01em;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));pointer-events:none;text-align:center}
+.screen.on{display:flex}
+.screen > *{pointer-events:auto}
+button{font:inherit;color:#2a1a00;background:linear-gradient(#ffe27a,#ffb627);border:0;border-radius:16px;padding:14px 28px;font-size:22px;cursor:pointer;box-shadow:0 6px 0 #b86f00,0 10px 24px rgba(0,0,0,.35);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #b86f00,0 4px 12px rgba(0,0,0,.35)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.logo{font-size:clamp(56px,13vw,150px);line-height:.9;margin:0;color:#fff;text-shadow:0 6px 0 #c2410c,0 12px 0 #7c1d0a,0 18px 40px rgba(0,0,0,.5);transform:rotate(-3deg)}
+.logo span{display:block;color:var(--sun);font-size:.62em}
+.tag{font-size:clamp(18px,3.2vw,26px);margin:22px 0 26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.small{font-size:14px;opacity:.85;margin-top:18px;text-shadow:0 1px 4px #000;max-width:640px}
+#loading{background:radial-gradient(circle at 50% 40%,#3a2a8a,#14123a);pointer-events:auto}
+.bar{width:min(360px,80vw);height:14px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf4a,#ff7a45);transition:width .15s}
+/* lobby */
+.panel{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:24px;padding:20px;width:min(860px,96vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.panel h2{margin:0 0 4px;font-size:clamp(30px,5vw,44px);font-weight:400}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:620px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{border-radius:16px;padding:12px 10px;background:rgba(255,255,255,.08);border:3px solid transparent;min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.slot b{font-weight:400;font-size:22px}
+.slot small{font-size:13px;opacity:.85}
+.slot.human{border-color:var(--c)}
+.slot.bot{border-color:color-mix(in srgb,var(--c) 45%,transparent);opacity:.9}
+.slot.empty{opacity:.45;border-style:dashed;border-color:rgba(255,255,255,.3)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:15px;text-align:left;margin:16px 0 4px}
+@media(max-width:620px){.how{grid-template-columns:1fr}}
+.how div{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px}
+.how b{color:var(--sun);font-weight:400;display:block;font-size:18px}
+.stepper{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border-radius:14px;padding:4px}
+.stepper button{padding:6px 14px;font-size:20px;min-height:44px}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+.boss{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,70vw);text-align:center}
+.boss .name{font-size:20px;text-shadow:0 2px 0 #000;display:flex;justify-content:space-between}
+.hp{height:18px;border-radius:10px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.7);overflow:hidden;margin-top:2px}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2d55,#ff8a3d);transition:width .3s cubic-bezier(.2,1.4,.4,1)}
+.hp.hit{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cards{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px}
+.card{background:var(--panel);border-radius:14px;padding:6px 12px 6px 8px;display:flex;align-items:center;gap:8px;border-bottom:4px solid var(--c);min-width:110px;transition:transform .2s}
+.card.lead{transform:translateY(-6px)}
+.card .dot{width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:15px;color:#fff;text-shadow:0 1px 0 #000}
+.card .n{font-size:13px;opacity:.85;text-align:left;line-height:1}
+.card .g{font-size:22px;line-height:1;text-align:left}
+.card.pop .g{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.card .core{display:none;width:12px;height:12px;border-radius:50%;background:#7ef9ff;box-shadow:0 0 10px #7ef9ff}
+.card.carry .core{display:inline-block}
+#banner{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(48px,11vw,120px);color:#fff;text-shadow:0 6px 0 #c2410c,0 10px 30px rgba(0,0,0,.6);pointer-events:none;opacity:0}
+#banner.go{animation:bannerin 1.2s cubic-bezier(.2,1.6,.4,1) forwards}
+#banner small{display:block;font-size:.32em;color:var(--sun);text-shadow:0 2px 0 #000}
+@keyframes bannerin{0%{opacity:0;transform:scale(2.2)}20%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-20px)}}
+#feed{position:absolute;right:12px;top:80px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#feed div{background:var(--panel);padding:5px 10px;border-radius:10px;font-size:15px;animation:feedin 3.2s forwards}
+@keyframes feedin{0%{opacity:0;transform:translateX(30px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+#labels{position:fixed;inset:0;pointer-events:none}
+#labels div{position:absolute;transform:translate(-50%,-100%);font-size:14px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
+#labels div i{font-style:normal;color:var(--sun)}
+/* touch */
+#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch.on{display:block}
+#stick{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);pointer-events:auto}
+#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.6)}
+.tb{position:absolute;width:84px;height:84px;border-radius:50%;pointer-events:auto;display:grid;place-items:center;font-size:17px;background:rgba(255,207,74,.85);color:#2a1a00;box-shadow:0 5px 0 #b86f00}
+#tjump{right:max(24px,env(safe-area-inset-right));bottom:max(100px,calc(env(safe-area-inset-bottom) + 90px))}
+#tshove{right:max(122px,calc(env(safe-area-inset-right) + 98px));bottom:max(60px,calc(env(safe-area-inset-bottom) + 50px));background:rgba(255,77,109,.9);color:#fff;box-shadow:0 5px 0 #8a1028}
+/* results */
+#results .panel{width:min(520px,94vw);margin-top:auto}
+.rank{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);margin:6px 0;text-align:left}
+.rank .p{width:30px;font-size:22px;color:var(--sun)}
+.rank .sw{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.rank .nm{flex:1;font-size:20px}
+.rank .sc{font-size:22px}
+.rank .ex{font-size:13px;opacity:.8;display:block}
+.pt{position:fixed;transform:translate(-50%,-100%);font-size:30px;pointer-events:none;text-shadow:0 3px 0 #000,0 0 10px rgba(0,0,0,.6);animation:ptup 1.1s ease-out forwards;z-index:4}
+@keyframes ptup{0%{opacity:0;margin-top:10px;scale:.6}15%{opacity:1;scale:1.2}30%{scale:1}100%{opacity:0;margin-top:-60px}}
+@media(max-width:700px){.boss{left:12px;transform:none;width:calc(100vw - 118px)}#mute{font-size:13px;padding:6px 10px}.cards{top:64px;bottom:auto}.card{min-width:0;padding:4px 8px 4px 6px;gap:5px}.card .dot{width:20px;height:20px;font-size:12px}.card .g{font-size:17px}.card .n{font-size:11px}#feed{top:auto;bottom:230px;right:8px}#feed div{font-size:13px}.boss .name{font-size:16px}}
+#mute{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:5;padding:6px 12px;font-size:15px;min-height:44px}
+@media (prefers-reduced-motion:reduce){#banner.go{animation-duration:2s}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<div id="loading" class="screen on">
+  <h1 class="logo">Titan<span>Tumble</span></h1>
+  <div class="bar"><i id="loadbar"></i></div>
+  <p class="small" id="loadtxt">Loading the arena…</p>
+</div>
+
+<div id="title" class="screen">
+  <h1 class="logo">Titan<span>Tumble</span></h1>
+  <p class="tag">Topple the giant. Rob your friends.</p>
+  <div class="row"><button id="bplay">Play</button></div>
+  <p class="small">Test build. 2 to 6 players on one screen: keyboards, gamepads or touch. Bots fill the empty seats.</p>
+</div>
+
+<div id="lobby" class="screen">
+  <div class="panel">
+    <h2>Who's playing?</h2>
+    <div class="small" style="margin-top:0">Press your jump button to join. Space for keyboard 1, slash ( / ) for keyboard 2, A on a gamepad, or tap Join.</div>
+    <div class="slots" id="slots"></div>
+    <div class="row" style="align-items:center">
+      <button class="ghost" id="bjoin">Join on this screen</button>
+      <span class="stepper"><button class="ghost" id="bless" aria-label="Fewer players">−</button><span id="pcount">4 players</span><button class="ghost" id="bmore" aria-label="More players">+</button></span>
+      <button id="bstart">Start</button>
+    </div>
+    <div class="how">
+      <div><b>Topple it</b>Grab a glowing core and run it into the Titan's feet. Enough zaps and it falls.</div>
+      <div><b>Rob them</b>Shove anyone to knock their gold loose. Shove a core carrier to steal the core.</div>
+      <div><b>Survive</b>Jump the shockwaves and lasers. Run from red circles. Don't fall off.</div>
+    </div>
+    <p class="small" id="keyhelp">Keyboard 1: WASD move, Space jump, F or Shift shove. Keyboard 2: arrows, / jump, . shove. Gamepad: stick, A jump, X shove. Enter starts.</p>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="boss"><div class="name"><span>THE TITAN</span><span id="timer">2:30</span></div><div class="hp" id="hpwrap"><i id="hp"></i></div></div>
+  <div id="feed"></div>
+  <div class="cards" id="cards"></div>
+</div>
+<div id="banner"></div>
+
+<div id="touch"><div id="stick"><i></i></div><div class="tb" id="tshove">SHOVE</div><div class="tb" id="tjump">JUMP</div></div>
+
+<div id="results" class="screen">
+  <div class="panel">
+    <h2 id="rtitle">Toppled!</h2>
+    <div id="rlist"></div>
+    <div class="row" style="margin-top:12px"><button id="bagain">Play again</button><button class="ghost" id="blobby">Change players</button></div>
+  </div>
+</div>
+
+<button class="ghost" id="mute">Sound on</button>
+
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
