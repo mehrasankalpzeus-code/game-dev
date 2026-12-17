@@ -1,0 +1,35 @@
+/* Vault Night design tokens. Every module styles itself with these variables only. */
+:root {
+  /* felt and night */
+  --felt: #0f2a22;        /* table felt, main surface */
+  --felt-hi: #16392e;     /* raised felt: panels, buttons */
+  --felt-deep: #0a1d17;   /* page background */
+  --ink: #06100c;         /* deepest shadow, text on brass */
+  --oxblood: #5b1220;     /* danger, the House, alarm fills */
+  --oxblood-hi: #8a1c31;
+  --brass: #c9a24a;       /* rails, primary buttons, focus ring */
+  --brass-hi: #e6c46f;
+  --brass-dim: #7d6430;   /* hairlines, inactive rails */
+  --ivory: #efe6d2;       /* primary text, playing cards */
+  --smoke: #a9b8b0;       /* secondary text */
+  --smoke-dim: #6f8178;   /* tertiary text, disabled */
+  --eye: #ff3b3b;         /* the Croupier's eye. Use sparingly. */
+  /* families (card suits) */
+  --velvet: #e0567a;  /* ♥ */
+  --rust: #e09a3a;    /* ♦ */
+  --choir: #4fc3c0;   /* ♠ */
+  --lantern: #9bd06a; /* ♣ */
+  /* type */
+  --display: 'Limelight', 'Didot', 'Bodoni 72', Georgia, serif; /* art-deco marquee: titles, big numbers */
+  --ui: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;     /* everything else */
+  --step--1: 0.8125rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.625rem; --step-3: 2.25rem; --step-4: 3.25rem;
+  /* shape */
+  --r-card: 10px;   /* playing cards, chips trays */
+  --r-panel: 18px;  /* panels on the felt */
+  --r-pill: 999px;  /* buttons, chips */
+  --rail: inset 0 0 0 1px var(--brass-dim), inset 0 0 0 4px var(--felt-deep), inset 0 0 0 5px rgba(201,162,74,.35);
+  --lift: 0 18px 40px -18px rgba(0,0,0,.8);
+  --t-fast: 140ms; --t: 260ms; --t-slow: 520ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  color-scheme: dark;
+}
