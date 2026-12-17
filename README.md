@@ -2,6 +2,11 @@
 
 Sankalp's indie game experiments.
 
+## Titan Tumble (3D test build)
+
+The newest test: a 3D party brawler for 2 to 6 players on one screen. A giant robot lands on a floating sky arena;
+players carry power cores to its feet to topple it while shoving each other to steal gold. See `titan-tumble/README.md`.
+
 ## Vault Night (test build)
 
 A pass-and-play heist race for 1 to 4 people on one screen, with bots filling empty seats. Four crime families race through
