@@ -1,0 +1,29 @@
+/* SUPERSTATE world board labels (positioned by js/world.js). */
+.region-label {
+  position: absolute; left: 0; top: 0;
+  pointer-events: none; user-select: none; white-space: nowrap;
+  font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 700;
+  font-size: 13px; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #eef4ff;
+  text-shadow: 0 0 3px #000, 0 0 8px rgba(4, 8, 24, 0.95), 0 1px 2px #000;
+  padding: 2px 6px 5px;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  opacity: 0.9;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+.region-label::after {
+  content: ''; position: absolute; left: 18%; right: 18%; bottom: 0; height: 2px; border-radius: 2px;
+  background: var(--c, transparent);
+  box-shadow: 0 0 6px var(--c, transparent), 0 0 12px var(--c, transparent);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.region-label[data-owner]::after { opacity: 1; }
+.region-label.capital {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 15px; letter-spacing: 0.12em; color: #ffffff;
+  text-shadow: 0 0 4px #000, 0 0 12px rgba(4, 8, 24, 0.95), 0 0 18px var(--c, rgba(0, 0, 0, 0));
+}
+.region-label.capital::after { height: 3px; left: 10%; right: 10%; }
+.region-label.dim { opacity: 0.42; }
+.region-label.target { opacity: 1; color: #ffffff; }

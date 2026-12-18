@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#070a16">
+<meta name="claude:search" content="SUPERSTATE is a 3D isometric world strategy game in the browser: four rival future nations race from 2026 to 2066, growing neon capitals and settling contested moves with 10-second mini games. Up to 4 friends play pass-and-play on one device, bots fill the rest.">
+<title>SUPERSTATE</title>
+<style>
+  @font-face { font-family: 'Orbitron'; src: url('assets/fonts/Orbitron.ttf') format('truetype'); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: 'Rajdhani'; src: url('assets/fonts/Rajdhani-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Rajdhani'; src: url('assets/fonts/Rajdhani-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/minigames.css">
+</head>
+<body>
+  <!--
+    UI brief: js/ui.js exports `ui` (screens, HUD, move sheet, modals, toasts), js/audio.js exports `audio`.
+    Layers, bottom to top: #gl (three.js canvas), #labels (region labels, no pointer events),
+    #ui (HUD, sheets, toasts, title and setup screens), #overlay (mini games; ui.js also mounts its
+    modal curtains here as .ui-modal children and removes them when they close).
+  -->
+  <canvas id="gl" aria-label="World map"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="ui">
+    <div id="loading" class="ss-screen ss-loading" role="status" aria-live="polite">
+      <div class="ss-loading-inner">
+        <div class="ss-loading-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="ss-loading-word">SUPERSTATE</div>
+        <div class="ss-bar"><i style="width:4%"></i></div>
+        <div class="ss-loading-text">Loading the world</div>
+      </div>
+    </div>
+  </div>
+  <div id="overlay"></div>
+  <noscript><p style="color:#fff;font-family:sans-serif;padding:24px">SUPERSTATE needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
