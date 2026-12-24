@@ -136,7 +136,7 @@ select.field{appearance:none}
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const qs=new URLSearchParams(location.search);
-const LOCAL_TEST=qs.get('t')==='local';
+const LOCAL_TEST=qs.get('t')==='local';const DEBUG=qs.get('debug')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>performance.now();
 const rid=(n=8)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
@@ -260,7 +260,7 @@ function hostStart(boardSrc,sameScreen){
      deadline:0,dur:0,wager:0,result:null,msg:'',fin:{wagers:{},answers:{},votes:{},verdict:{},eligible:[]},sameScreen:!!sameScreen};
   NET=new Net(ROOM,(name,o)=>{if(name==='i')onInput(o)},c=>{netCount=c;renderNet()});
   NET.sub('i');keepAwake();ac();
-  history.replaceState(null,'',location.pathname+(LOCAL_TEST?'?t=local&host=1':''));
+  history.replaceState(null,'',location.pathname+(LOCAL_TEST?'?t=local&host=1':'')+(DEBUG?(LOCAL_TEST?'&':'?')+'debug=1':''));
   push();clearInterval(pubTimer);pubTimer=setInterval(()=>pub(),2500);
   render();
 }
@@ -431,8 +431,8 @@ function gameOver(){G.phase='over';stopTimer();SFX.win();push();confetti();
 
 /* ---------- board rendering ---------- */
 function renderNet(){const el=$('#net');if(el)el.innerHTML=netStatusHtml()}
-function netStatusHtml(){const dbg=/[?&]debug=1/.test(location.search)&&NET&&NET.clients?' ['+NET.clients.map(c=>c.url.split('/')[2]+':'+c.state).join(', ')+']':'';return `<span class="netdot ${netCount?'ok':''}"></span>${netCount?(LOCAL_TEST?'local test':'online'):'connecting…'}${dbg}`}
-if(/[?&]debug=1/.test(location.search))setInterval(()=>{try{renderNet()}catch(_){}},1500);
+function netStatusHtml(){const dbg=DEBUG&&NET&&NET.clients?' ['+NET.clients.map(c=>c.url.split('/')[2]+':'+c.state).join(', ')+']':'';return `<span class="netdot ${netCount?'ok':''}"></span>${netCount?(LOCAL_TEST?'local test':'online'):'connecting…'}${dbg}`}
+if(DEBUG)setInterval(()=>{try{renderNet()}catch(_){}},1500);
 function podsHtml(){
   return `<div class="scores">${G.order.map(id=>{const p=G.players[id];
     const lit=G.buzzer===id&&['answer','judge'].includes(G.phase);
