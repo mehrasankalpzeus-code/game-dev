@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Buzz Board test rig</title>
+<style>body{margin:0;background:#111;display:flex;gap:6px;font:12px sans-serif;color:#aaa}iframe{border:1px solid #333;background:#000}.col{display:flex;flex-direction:column;gap:6px}</style>
+<iframe id="b" style="width:1180px;height:960px"></iframe>
+<div class="col"><iframe id="p1" style="width:390px;height:474px"></iframe><iframe id="p2" style="width:390px;height:474px"></iframe></div>
+<script>
+const q=new URLSearchParams(location.search);const room=(q.get('room')||'T'+Math.random().toString(36).slice(2,5)).toUpperCase().slice(0,4);
+const base=location.pathname.replace(/test\.html$/,'index.html');const x=q.get('t')==='local'?'&t=local':'';
+document.getElementById('b').src=base+'?host=1&autostart=1&debug=1&slow='+(q.get('slow')||1)+'&room='+room+x;
+setTimeout(()=>{document.getElementById('p1').src=base+'?join='+room+'&name=Asha&pid=pa'+x;document.getElementById('p2').src=base+'?join='+room+'&name=Ravi&pid=pr'+x},1500);
+</script>
