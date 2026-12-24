@@ -784,7 +784,7 @@ function confetti(){
 /* ---------------- boot ---------------- */
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
 if(qs.get('join')){const c=qs.get('join').toUpperCase().slice(0,4);const n=qs.get('name');if(n)playerJoin(c,n);else joinScreen(c)}
-else if(qs.get('host')&&LOCAL_TEST&&qs.get('autostart')){CURRENT_SRC=BB_BOARDS[0];hostStart(CURRENT_SRC,false)}
+else if(qs.get('host')&&qs.get('autostart')){CURRENT_SRC=BB_BOARDS[0];hostStart(CURRENT_SRC,false)}
 else home();
 </script>
 </body>
