@@ -150,13 +150,13 @@ function mstr(s){const b=TE.encode(s);const o=new Uint8Array(b.length+2);o[0]=b.
 function remLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
 function pkt(h,parts){const len=parts.reduce((a,p)=>a+p.length,0);const rl=remLen(len);const out=new Uint8Array(1+rl.length+len);out[0]=h;out.set(rl,1);let o=1+rl.length;for(const p of parts){out.set(p,o);o+=p.length}return out}
 class MiniMqtt{
-  constructor(url,onMessage,onStatus){this.url=url;this.onMessage=onMessage;this.onStatus=onStatus;this.subs=new Set();this.buf=new Uint8Array(0);this.pid=1;this.ok=false;this.connect()}
+  constructor(cfg,onMessage,onStatus){this.url=cfg.u;this.user=cfg.user;this.pass=cfg.pass;this.state='new';this.onMessage=onMessage;this.onStatus=onStatus;this.subs=new Set();this.buf=new Uint8Array(0);this.pid=1;this.ok=false;this.connect()}
   connect(){
     let ws;try{ws=new WebSocket(this.url,['mqtt'])}catch(e){return this.retry()}
     this.ws=ws;ws.binaryType='arraybuffer';this.buf=new Uint8Array(0);
-    ws.onopen=()=>{ws.send(pkt(0x10,[mstr('MQTT'),new Uint8Array([4,2,0,30]),mstr('bb'+rid(10))]))};
+    ws.onopen=()=>{this.state='open';const parts=[mstr('MQTT'),new Uint8Array([4,this.user?0xC2:2,0,30]),mstr('bb'+rid(10))];if(this.user){parts.push(mstr(this.user),mstr(this.pass||''))}ws.send(pkt(0x10,parts))};
     ws.onmessage=e=>{if(e.data instanceof ArrayBuffer)this.feed(new Uint8Array(e.data))};
-    ws.onclose=()=>{const was=this.ok;this.ok=false;clearInterval(this.ping);if(was)this.onStatus();this.retry()};
+    ws.onclose=()=>{if(this.state!=='ok')this.state=this.state==='open'?'refused':'blocked';else this.state='dropped';const was=this.ok;this.ok=false;clearInterval(this.ping);if(was)this.onStatus();this.retry()};
     ws.onerror=()=>{try{ws.close()}catch(_){}}
   }
   retry(){clearTimeout(this.rt);this.rt=setTimeout(()=>this.connect(),2500+Math.random()*2500)}
@@ -172,14 +172,14 @@ class MiniMqtt{
   }
   handle(h,body){
     const t=h>>4;
-    if(t===2){if(body[1]===0){this.ok=true;for(const s of this.subs)this.sendSub(s);clearInterval(this.ping);this.ping=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]))}catch(_){}},15000);this.onStatus()}}
+    if(t===2){if(body[1]===0){this.ok=true;this.state='ok';for(const s of this.subs)this.sendSub(s);clearInterval(this.ping);this.ping=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]))}catch(_){}},15000);this.onStatus()}}
     else if(t===3){const tl=(body[0]<<8)|body[1];const topic=TD.decode(body.slice(2,2+tl));let off=2+tl;if((h>>1)&3)off+=2;this.onMessage(topic,TD.decode(body.slice(off)))}
   }
   sendSub(topic){const id=(this.pid++%65000)+1;try{this.ws.send(pkt(0x82,[new Uint8Array([id>>8,id&255]),mstr(topic),new Uint8Array([0])]))}catch(_){}}
   subscribe(t){this.subs.add(t);if(this.ok)this.sendSub(t)}
   publish(topic,msg,retain){if(!this.ok)return false;try{this.ws.send(pkt(0x30|(retain?1:0),[mstr(topic),TE.encode(msg)]));return true}catch(_){return false}}
 }
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=[{u:'wss://mqtt.eclipseprojects.io/mqtt'},{u:'wss://public.cloud.shiftr.io',user:'public',pass:'public'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://broker.hivemq.com:8884/mqtt'},{u:'wss://test.mosquitto.org:8081/mqtt'}];
 class Net{
   constructor(room,onMsg,onStatus){
     this.prefix='buzzboard-v1/'+room+'/';this.onMsg=onMsg;this.onStatus=onStatus;this.seen=new Set();this.seenQ=[];
@@ -431,7 +431,8 @@ function gameOver(){G.phase='over';stopTimer();SFX.win();push();confetti();
 
 /* ---------- board rendering ---------- */
 function renderNet(){const el=$('#net');if(el)el.innerHTML=netStatusHtml()}
-function netStatusHtml(){return `<span class="netdot ${netCount?'ok':''}"></span>${netCount?(LOCAL_TEST?'local test':'online'):'connecting…'}`}
+function netStatusHtml(){const dbg=/[?&]debug=1/.test(location.search)&&NET&&NET.clients?' ['+NET.clients.map(c=>c.url.split('/')[2]+':'+c.state).join(', ')+']':'';return `<span class="netdot ${netCount?'ok':''}"></span>${netCount?(LOCAL_TEST?'local test':'online'):'connecting…'}${dbg}`}
+if(/[?&]debug=1/.test(location.search))setInterval(()=>{try{renderNet()}catch(_){}},1500);
 function podsHtml(){
   return `<div class="scores">${G.order.map(id=>{const p=G.players[id];
     const lit=G.buzzer===id&&['answer','judge'].includes(G.phase);
