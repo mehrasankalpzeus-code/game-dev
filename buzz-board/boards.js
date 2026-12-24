@@ -1,7 +1,103 @@
 // Ready-made boards. Each clue: [value, clue, answer, ...accepted alternates]
 window.BB_BOARDS = [
   {
-    name: "Board 1: Bollywood, memes, music and more",
+    name: "Made for Sankalp: LoL, phonk, party (hard)", level: "hard",
+    cats: [
+      { name: "League of Legends", clues: [
+        [200, "Killing this monster in its own pit gives your team the Hand of Baron buff", "Baron Nashor", "baron"],
+        [400, "This yordle's ultimate, Noxious Trap, plants invisible mushrooms", "Teemo"],
+        [600, "This swordsman's ultimate, Last Breath, can only hit enemies knocked airborne", "Yasuo"],
+        [800, "Jinx's minigun is called Pow-Pow, and her shark-faced rocket launcher is called this", "Fishbones", "fish bones"],
+        [1000, "League grew out of this Warcraft III custom map, which Riot's Steve 'Guinsoo' Feak had worked on", "DotA", "Defense of the Ancients", "dota allstars"],
+      ]},
+      { name: "Arcane & Esports", clues: [
+        [200, "In Arcane, Zaun is the undercity below this rich city of progress", "Piltover"],
+        [400, "In Arcane, Jinx went by this name as a little girl", "Powder"],
+        [600, "Lee Sang-hyeok, T1's legendary mid laner, plays under this name", "Faker"],
+        [800, "This virtual girl group of Ahri, Akali, Evelynn and Kai'Sa debuted 'POP/STARS' at Worlds 2018", "K/DA", "kda"],
+        [1000, "In 2018 this team became the first from China's LPL to win the World Championship", "Invictus Gaming", "ig", "invictus"],
+      ]},
+      { name: "Latino & Phonk", clues: [
+        [200, "This Puerto Rican star released 'Un Verano Sin Ti' in 2022", "Bad Bunny"],
+        [400, "Daddy Yankee's 2004 hit that helped take reggaeton worldwide", "Gasolina"],
+        [600, "Phonk grew out of 1990s underground rap from this Tennessee city, home of Three 6 Mafia", "Memphis"],
+        [800, "Kordhell's 2022 drift phonk track that blew up on TikTok", "Murder In My Mind"],
+        [1000, "'Brazilian phonk' mixes phonk with this Rio de Janeiro dance style, also called baile funk", "Funk carioca", "baile funk", "funk", "brazilian funk"],
+      ]},
+      { name: "Party Anthems", clues: [
+        [200, "This Swedish DJ's 2011 hit 'Levels' samples Etta James", "Avicii"],
+        [400, "This French DJ made 'Titanium' with Sia", "David Guetta", "guetta"],
+        [600, "Daft Punk's 2013 hit with Pharrell Williams and Nile Rodgers", "Get Lucky"],
+        [800, "Swedish House Mafia's 2012 anthem with John Martin, telling a kid not to stress", "Don't You Worry Child", "dont you worry child"],
+        [1000, "Darude's 1999 trance track that became the joke answer to every 'what song is this?'", "Sandstorm"],
+      ]},
+      { name: "Gamer Deep Cuts", clues: [
+        [200, "In this FromSoftware game, the Tarnished explore the Lands Between", "Elden Ring"],
+        [400, "This Counter-Strike map, with Long A and B tunnels, is the most famous of all", "Dust II", "dust 2", "dust2", "dust"],
+        [600, "This Belgian studio made Baldur's Gate 3", "Larian Studios", "larian"],
+        [800, "This 2017 Zelda game opens with Link waking up in the Shrine of Resurrection", "Breath of the Wild", "botw", "zelda breath of the wild"],
+        [1000, "Hidetaka Miyazaki directed this 2015 PlayStation game set in the city of Yharnam", "Bloodborne"],
+      ]},
+      { name: "Indian Pop Culture", clues: [
+        [200, "Allu Arjun says 'jhukega nahi' in this film franchise", "Pushpa"],
+        [400, "Ranveer Singh's 'Gully Boy' was inspired by Divine and this other Mumbai rapper", "Naezy"],
+        [600, "Yash plays Rocky in this Kannada film franchise", "KGF", "kolar gold fields", "k g f"],
+        [800, "This rapper, born Hirdesh Singh, made 'Brown Rang' and 'Love Dose'", "Yo Yo Honey Singh", "honey singh"],
+        [1000, "'Lungi Dance' from Chennai Express is a tribute to this superstar", "Rajinikanth", "rajini", "rajnikanth"],
+      ]},
+    ],
+    final: { cat: "Esports History", q: "The very first League of Legends World Championship, in 2011, was held at DreamHack in this country", a: ["Sweden"] },
+  },
+  {
+    name: "Hard mix: history, science, film and more", level: "hard",
+    cats: [
+      { name: "Old-School Bollywood", clues: [
+        [200, "Shah Rukh Khan coaches India's women's hockey team in this 2007 film", "Chak De! India", "chak de", "chak de india"],
+        [400, "'Mogambo khush hua' says the villain of this 1987 film", "Mr. India", "mister india"],
+        [600, "This 1957 Mehboob Khan film was India's first Oscar nominee for Best Foreign Language Film", "Mother India"],
+        [800, "Anurag Kashyap's two-part 2012 crime saga set around Dhanbad", "Gangs of Wasseypur", "wasseypur"],
+        [1000, "This composer of 'Dum Maro Dum', nicknamed Pancham, was the son of S.D. Burman", "R.D. Burman", "rd burman", "rahul dev burman", "pancham"],
+      ]},
+      { name: "Film Buff", clues: [
+        [200, "Christopher Nolan's 2010 film about stealing ideas from layered dreams", "Inception"],
+        [400, "'Life is like a box of chocolates' is a line from this 1994 film", "Forrest Gump"],
+        [600, "Before Parasite, Bong Joon-ho made this 2013 film set on a train that never stops", "Snowpiercer"],
+        [800, "This director made Pulp Fiction, Kill Bill and Django Unchained", "Quentin Tarantino", "tarantino"],
+        [1000, "Satyajit Ray's 1955 debut, the first film of the Apu Trilogy", "Pather Panchali"],
+      ]},
+      { name: "History", clues: [
+        [200, "Babur founded this empire in 1526; Akbar and Shah Jahan later ruled it", "Mughal Empire", "mughal", "mughals"],
+        [400, "The 1947 India–Pakistan border line is named after this British lawyer", "Cyril Radcliffe", "radcliffe", "radcliffe line"],
+        [600, "Napoleon's rule ended for good at this 1815 battle in present-day Belgium", "Waterloo", "battle of waterloo"],
+        [800, "This queen of Jhansi fought the British in 1857", "Rani Lakshmibai", "lakshmibai", "laxmibai", "rani of jhansi", "rani laxmibai"],
+        [1000, "This 1648 set of treaties ended the Thirty Years' War", "Peace of Westphalia", "westphalia", "treaty of westphalia"],
+      ]},
+      { name: "Science Lab", clues: [
+        [200, "Tilted about 98 degrees, this planet spins on its side", "Uranus"],
+        [400, "This is the SI unit of electrical resistance", "Ohm", "ohms"],
+        [600, "A typical human cell has this many pairs of chromosomes", "23", "twenty three", "twenty-three"],
+        [800, "'The Man Who Knew Infinity' is about this Indian mathematician who worked with G.H. Hardy", "Srinivasa Ramanujan", "ramanujan"],
+        [1000, "CERN confirmed this particle, nicknamed the 'God particle', in 2012", "Higgs boson", "higgs"],
+      ]},
+      { name: "Map Masters", clues: [
+        [200, "Mount Everest sits on the border between Nepal and this country", "China", "tibet"],
+        [400, "This is the capital of Canada", "Ottawa"],
+        [600, "This Siberian lake is the deepest in the world", "Lake Baikal", "baikal"],
+        [800, "Addis Ababa is the capital of this country", "Ethiopia"],
+        [1000, "This tiny country between France and Spain is jointly headed by the French president and a Spanish bishop", "Andorra"],
+      ]},
+      { name: "Internet Lore", clues: [
+        [200, "Harambe the gorilla lived at the zoo in this US city", "Cincinnati"],
+        [400, "This was the real name of the Shiba Inu behind the Doge meme", "Kabosu"],
+        [600, "This Indian YouTuber's 2020 roast of TikToker Amir Siddiqui got taken down by YouTube", "CarryMinati", "carry minati", "carry", "ajey nagar"],
+        [800, "This biologist coined the word 'meme' in his 1976 book The Selfish Gene", "Richard Dawkins", "dawkins"],
+        [1000, "Launched by Christopher Poole in 2003, this imageboard gave the world Rickrolling", "4chan", "four chan"],
+      ]},
+    ],
+    final: { cat: "Flags", q: "This is the only country whose national flag is not a rectangle or a square", a: ["Nepal"] },
+  },
+  {
+    name: "Easy 1: Bollywood, memes, music and more", level: "easy",
     cats: [
       { name: "Bollywood", clues: [
         [200, "Raj and Simran's famous train-platform ending comes from this 1995 film, usually shortened to four letters", "DDLJ", "Dilwale Dulhania Le Jayenge", "dilwale dulhania"],
@@ -49,7 +145,7 @@ window.BB_BOARDS = [
     final: { cat: "World Cities", q: "This city of about 15 million sits on two continents, split by the Bosphorus strait", a: ["Istanbul", "constantinople"] },
   },
   {
-    name: "Board 2: Cricket, food, games and more",
+    name: "Easy 2: Cricket, food, games and more", level: "easy",
     cats: [
       { name: "Sports", clues: [
         [200, "This Indian batter is nicknamed the 'Master Blaster'", "Sachin Tendulkar", "sachin", "tendulkar"],
@@ -96,4 +192,15 @@ window.BB_BOARDS = [
     ],
     final: { cat: "Space", q: "In 2012 this became the first human-made object to reach interstellar space", a: ["Voyager 1", "voyager", "voyager one"] },
   },
+];
+
+// Extra categories that only show up in the topic picker
+window.BB_EXTRA = [
+  { name: "Hyderabad", level: "hard", clues: [
+    [200, "Built in 1591, this monument with four minarets is the symbol of Hyderabad", "Charminar"],
+    [400, "This IPL team plays its home games in Hyderabad", "Sunrisers Hyderabad", "srh", "sunrisers"],
+    [600, "A giant statue of this figure stands on a rock in the middle of Hussain Sagar", "Buddha", "gautama buddha", "lord buddha"],
+    [800, "This Hyderabad studio complex holds the Guinness record as the world's largest film city", "Ramoji Film City", "ramoji"],
+    [1000, "The Nizams of Hyderabad belonged to this dynasty", "Asaf Jahi", "asaf jahi dynasty", "asaf jah"],
+  ]},
 ];
