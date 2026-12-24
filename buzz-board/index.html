@@ -266,7 +266,8 @@ function hostStart(boardSrc,sameScreen){
 }
 function joinUrl(){return location.origin+location.pathname+'?join='+ROOM+(LOCAL_TEST?'&t=local':'')}
 function curClue(){return G.cur?G.cats[G.cur.c].clues[G.cur.r]:null}
-function setTimer(ms,fn){clearTimeout(T);G.deadline=now()+ms;G.dur=ms;T=setTimeout(fn,ms)}
+const TSCALE=Math.max(1,+(qs.get('slow')||1));
+function setTimer(ms,fn){ms*=TSCALE;clearTimeout(T);G.deadline=now()+ms;G.dur=ms;T=setTimeout(fn,ms)}
 function stopTimer(){clearTimeout(T);G.deadline=0;G.dur=0}
 function pname(id){return id==='screen'?'The screen':(G.players[id]?.name||'Someone')}
 function addPlayer(id,name,local){

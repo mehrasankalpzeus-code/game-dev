@@ -5,6 +5,6 @@
 <script>
 const q=new URLSearchParams(location.search);const room=(q.get('room')||'T'+Math.random().toString(36).slice(2,5)).toUpperCase().slice(0,4);
 const base=location.pathname.replace(/test\.html$/,'index.html');const x=q.get('t')==='local'?'&t=local':'';
-document.getElementById('b').src=base+'?host=1&autostart=1&debug=1&room='+room+x;
+document.getElementById('b').src=base+'?host=1&autostart=1&debug=1&slow='+(q.get('slow')||1)+'&room='+room+x;
 setTimeout(()=>{document.getElementById('p1').src=base+'?join='+room+'&name=Asha&pid=pa'+x;document.getElementById('p2').src=base+'?join='+room+'&name=Ravi&pid=pr'+x},1500);
 </script>
