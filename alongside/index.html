@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Alongside · be together while you each do your thing</title>
+    <meta name="description" content="Hang out and work side by side with friends from anywhere. See everyone's screen at a glance, without switching streams." />
+    <meta name="theme-color" content="#0d0b14" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <style>
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 22px 80px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      nav .brand b {
+        font-size: 18px;
+      }
+      .hero {
+        padding: 70px 0 34px;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: center;
+      }
+      h1 {
+        font-family: var(--display);
+        font-weight: 500;
+        font-size: clamp(42px, 6vw, 74px);
+        line-height: 1.02;
+        letter-spacing: -1.5px;
+        margin: 0 0 18px;
+      }
+      h1 em {
+        font-style: italic;
+        background: linear-gradient(120deg, var(--amber), var(--pink) 60%, var(--lilac));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lede {
+        font-size: 18px;
+        line-height: 1.55;
+        color: #d6cfe2;
+        max-width: 520px;
+        margin: 0 0 26px;
+      }
+      .join {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        max-width: 460px;
+      }
+      .join label {
+        padding-left: 12px;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .join input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--amber);
+      }
+      .small-note {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      /* little animated preview of a room */
+      .preview {
+        position: relative;
+        aspect-ratio: 1/0.82;
+        border-radius: 28px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line);
+        box-shadow: 0 50px 120px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        padding: 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .mini {
+        position: relative;
+        border-radius: 16px;
+        background: #15111f;
+        border: 2px solid color-mix(in srgb, var(--c) 55%, transparent);
+        overflow: hidden;
+        animation: breathe 6s ease-in-out infinite;
+      }
+      .mini:nth-child(2) {
+        animation-delay: -1.5s;
+      }
+      .mini:nth-child(3) {
+        animation-delay: -3s;
+      }
+      .mini:nth-child(4) {
+        animation-delay: -4.5s;
+      }
+      .mini i {
+        position: absolute;
+        left: 12px;
+        height: 6px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--c) 70%, #fff 0%);
+        opacity: 0.55;
+        animation: type 3.2s steps(8) infinite;
+      }
+      .mini b {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .mini b::before {
+        content: '';
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--c);
+        margin-right: 6px;
+      }
+      @keyframes type {
+        0% {
+          width: 10%;
+        }
+        100% {
+          width: 70%;
+        }
+      }
+      @keyframes breathe {
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+      h2 {
+        font-family: var(--display);
+        font-weight: 500;
+        font-style: italic;
+        font-size: 32px;
+        margin: 60px 0 6px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 22px;
+      }
+      .spaces {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .space {
+        position: relative;
+        border-radius: 24px;
+        padding: 22px;
+        background: linear-gradient(170deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
+      }
+      .space:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--c) 60%, transparent);
+      }
+      .space::before {
+        content: '';
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -90px;
+        top: -110px;
+        border-radius: 50%;
+        background: var(--c);
+        opacity: 0.16;
+        filter: blur(30px);
+      }
+      .space .art {
+        font-size: 44px;
+      }
+      .space h3 {
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 500;
+        font-size: 26px;
+      }
+      .space .tag {
+        color: var(--c);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .space p {
+        margin: 0;
+        color: #d6cfe2;
+        line-height: 1.5;
+        font-size: 15px;
+      }
+      .space ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .space .go {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .space a.btn {
+        text-decoration: none;
+        color: inherit;
+      }
+      .space a.btn.primary {
+        color: #1b1020;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        counter-reset: s;
+      }
+      .steps div {
+        padding: 18px;
+        border-radius: 18px;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        line-height: 1.5;
+        color: #d6cfe2;
+        font-size: 15px;
+      }
+      .steps div::before {
+        counter-increment: s;
+        content: counter(s);
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--amber), var(--pink));
+        color: #1b1020;
+        font-weight: 800;
+      }
+      footer {
+        margin-top: 60px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 36px;
+        }
+        .spaces,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="scroll grain">
+    <main>
+      <nav>
+        <span class="brand"><i class="dot"></i><b>Alongside</b><span>test builds</span></span>
+        <span class="spacer"></span>
+        <button class="btn" id="install" hidden>⬇ Install app</button>
+      </nav>
+
+      <section class="hero">
+        <div>
+          <h1>Be in the same room <em>while you each do your thing.</em></h1>
+          <p class="lede">
+            Like sitting next to your friends while they code, scroll memes or grind a spreadsheet. Everyone’s screen sits small and slow at the edge of your view, so you
+            can glance over, lean in, or just feel them there. No switching streams.
+          </p>
+          <div class="join">
+            <label for="code">Room</label>
+            <input id="code" autocomplete="off" spellcheck="false" aria-label="Room code" />
+            <button class="btn small" id="shuffle" title="New room">🎲</button>
+          </div>
+          <div class="small-note">Same room code = same room. Pick a space below, then send friends the ✦ Invite link.</div>
+        </div>
+        <div class="preview" aria-hidden="true">
+          <div class="mini" style="--c: #ffb86b"><i style="top: 16px"></i><i style="top: 32px; animation-delay: -1s"></i><i style="top: 48px; animation-delay: -2s"></i><b>Riya · coding</b></div>
+          <div class="mini" style="--c: #7ef0c8"><i style="top: 16px; animation-delay: -0.6s"></i><i style="top: 40px; animation-delay: -1.6s"></i><b>Kabir · memes</b></div>
+          <div class="mini" style="--c: #8fb8ff"><i style="top: 20px; animation-delay: -0.3s"></i><i style="top: 36px; animation-delay: -2.2s"></i><b>Dev · sheets</b></div>
+          <div class="mini" style="--c: #c9a0ff"><i style="top: 16px; animation-delay: -1.3s"></i><i style="top: 30px"></i><i style="top: 44px; animation-delay: -2.6s"></i><b>You</b></div>
+        </div>
+      </section>
+
+      <h2>Three ways to be together</h2>
+      <p class="sub">Same friends, same screen sharing underneath. Each one feels different. Try all three and see which one you’d leave open all evening.</p>
+      <div class="spaces">
+        <article class="space" style="--c: #ffb86b">
+          <div class="art">🪟</div>
+          <span class="tag">Glanceable · 2D</span>
+          <h3>Window Wall</h3>
+          <p>Everyone’s screen as a living tile on one wall. Small and slow by default, sharp the moment you lean in.</p>
+          <ul>
+            <li>See all screens at once</li>
+            <li>Float the room over your other apps</li>
+            <li>Blur yours to show you’re working, not what</li>
+          </ul>
+          <div class="go"><a class="btn primary" data-space="wall">Open room</a><a class="btn" data-demo="wall">Try with pretend friends</a></div>
+        </article>
+        <article class="space" style="--c: #c9a0ff">
+          <div class="art">🌃</div>
+          <span class="tag">Explore · 3D</span>
+          <h3>Night Loft</h3>
+          <p>A cozy loft at night. Everyone gets a desk with their screen on the monitor. Walk over to glance, step up to see it sharp.</p>
+          <ul>
+            <li>Voices get louder as you walk closer</li>
+            <li>Chat bubbles and reactions over heads</li>
+            <li>Click the floor, or WASD, to move</li>
+          </ul>
+          <div class="go"><a class="btn primary" data-space="loft">Open room</a><a class="btn" data-demo="loft">Try with pretend friends</a></div>
+        </article>
+        <article class="space" style="--c: #7ef0c8">
+          <div class="art">⏳</div>
+          <span class="tag">Get stuff done</span>
+          <h3>Focus Table</h3>
+          <p>Sit at a round table, say what you’ll do, and work on one shared timer. Screens stay soft while you focus, voices open on the break.</p>
+          <ul>
+            <li>25, 50 or 90 minute rounds</li>
+            <li>Check in after each round</li>
+            <li>Rain sounds and a day streak</li>
+          </ul>
+          <div class="go"><a class="btn primary" data-space="focus">Open room</a><a class="btn" data-demo="focus">Try with pretend friends</a></div>
+        </article>
+      </div>
+
+      <h2>Testing it with friends</h2>
+      <p class="sub">Works in Chrome or Edge on a computer. Phones can join, watch and talk, but can’t share a screen.</p>
+      <div class="steps">
+        <div>Open a space and tap <b>✦ Invite</b>. Send the link in your group chat.</div>
+        <div>Everyone taps <b>🖥️ Screen</b> and picks a window. Turn on <b>Voice</b> if you want to talk.</div>
+        <div>Leave it open for an hour while you each do your own thing. Notice which space you forget is even there.</div>
+      </div>
+
+      <footer>
+        Screens and voices go straight between your browsers (peer to peer). Public relays only help you find each other. Nothing is recorded or stored. Up to 8 people a
+        room. On some strict networks, like a phone hotspot, people may not connect yet.
+      </footer>
+    </main>
+    <script type="module" src="js/home.js"></script>
+  </body>
+</html>

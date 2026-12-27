@@ -1,0 +1,8 @@
+{
+  "name": "alongside",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "test": "node test/run.mjs" },
+  "dependencies": { "@trystero-p2p/mqtt": "0.27.0", "three": "0.188.0" },
+  "devDependencies": { "esbuild": "^0.25.0", "playwright-core": "1.66.1", "@sparticuz/chromium": "*", "aedes": "0.51.3", "aedes-server-factory": "*" }
+}
