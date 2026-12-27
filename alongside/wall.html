@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Window Wall · Alongside</title>
+    <meta name="theme-color" content="#0d0b14" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" />
+    <link rel="stylesheet" href="css/base.css" />
+    <style>
+      .wall {
+        position: fixed;
+        inset: 74px 18px 104px;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(var(--cols, 2), var(--tw, 1fr));
+        grid-auto-rows: var(--th, auto);
+        justify-content: center;
+        align-content: center;
+        overflow-y: auto;
+      }
+      .wall.tall {
+        align-content: start;
+      }
+      .wall[data-count='0'] {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+        place-items: center;
+      }
+      .wall.focused {
+        display: block;
+      }
+      .wall.focused .tile {
+        width: 260px;
+        height: 180px;
+        margin: 0 0 12px auto;
+      }
+      .wall.focused .tile.big {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 276px;
+        bottom: 0;
+        width: auto;
+        height: auto;
+        margin: 0;
+      }
+      .tile {
+        --c: #ffb86b;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border-radius: 24px;
+        padding: 8px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        transition: box-shadow 0.3s, transform 0.3s;
+        min-height: 0;
+        animation: tilein 0.4s ease-out;
+      }
+      @keyframes tilein {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+      }
+      .tile:hover {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent);
+      }
+      .tile.me {
+        opacity: 0.85;
+      }
+      .glass {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        background:
+          radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--c) 26%, transparent), transparent 60%),
+          #120f1b;
+      }
+      .glass video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #0b0a10;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .tile.live .glass video {
+        opacity: 1;
+      }
+      .tile.live .nosig {
+        display: none;
+      }
+      .tile.blurred .glass::after {
+        content: '🌫️ blurred';
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 99px;
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .nosig {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        text-align: center;
+        padding: 16px;
+      }
+      .ava {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: var(--display);
+        font-style: italic;
+        font-size: 34px;
+        color: #1b1020;
+        background: radial-gradient(circle at 35% 30%, #fff8, transparent 50%), var(--c);
+        box-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent);
+        animation: breathe 4s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          transform: scale(1.06);
+        }
+      }
+      .nmood {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tile footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 6px 2px;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .tile footer .nm {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .tile footer .st {
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .tile footer .q {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 2px 8px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+      }
+      .tile footer .q:empty {
+        display: none;
+      }
+      .tile.big footer .q {
+        color: var(--mint);
+        border-color: rgba(126, 240, 200, 0.4);
+      }
+      .spark {
+        opacity: 0.8;
+      }
+      .tools {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        display: flex;
+        gap: 6px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .tile:hover .tools,
+      .tile.big .tools {
+        opacity: 1;
+      }
+      @media (pointer: coarse) {
+        .tools {
+          opacity: 1;
+        }
+      }
+      .tbtn {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: rgba(10, 8, 16, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--line);
+        font-size: 16px;
+      }
+      .tbtn:hover {
+        background: rgba(30, 24, 44, 0.9);
+      }
+      .empty {
+        text-align: center;
+        max-width: 420px;
+        order: -1;
+      }
+      .empty h3 {
+        font-family: var(--display);
+        font-style: italic;
+        font-weight: 500;
+        font-size: 28px;
+        margin: 18px 0 6px;
+      }
+      .empty p {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .orb {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, var(--amber), var(--pink), var(--lilac), var(--mint), var(--amber));
+        filter: blur(18px);
+        opacity: 0.7;
+        animation: spin 9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 640px) {
+        .wall {
+          inset: 66px 10px 96px;
+        }
+        .wall.focused .tile:not(.big) {
+          display: none;
+        }
+        .wall.focused .tile.big {
+          right: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="grain">
+    <script type="module" src="js/wall.js"></script>
+  </body>
+</html>
