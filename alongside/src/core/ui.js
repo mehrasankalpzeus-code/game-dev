@@ -99,7 +99,7 @@ function gate({spaceTitle, blurb}) {
   })
 }
 
-export async function bootSpace({space, title, blurb, dockExtras = [], onReady}) {
+export async function bootSpace({space, title, blurb, dockExtras = [], postcards = false, onReady}) {
   let {code, relay} = params()
   if (!code) {
     code = randomCode()
@@ -112,6 +112,7 @@ export async function bootSpace({space, title, blurb, dockExtras = [], onReady})
     space,
     code,
     relayUrls: relay ? relay.split(',') : null,
+    postcards,
     profile: {name: choice.name, color: choice.color, mood: 'focus', status: '', since: Date.now()}
   })
   await hub.start()

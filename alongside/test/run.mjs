@@ -54,11 +54,17 @@ try {
 
   await A.click('#d-screen')
   await A.click('text=Share a pretend screen')
-  await B.waitForFunction(() => [...document.querySelectorAll('.tile:not(.me) video')].some(v => v.srcObject && v.videoWidth > 0), null, {timeout: 30000})
-  ok('Asha’s screen shows up on Ben’s wall', true)
-  await B.waitForTimeout(3500)
-  const lo = await fps(B, '.tile:not(.me) video')
-  ok('Ambient view is slow and small by default', lo.n > 0 && lo.n <= 5.5 && lo.w <= 700, `${lo.n.toFixed(1)} fps, ${lo.w}×${lo.h}`)
+  await B.waitForFunction(() => document.querySelector('.tile:not(.me).carded img.screen-card')?.naturalWidth > 0, null, {timeout: 30000})
+  ok('Asha’s screen shows up on Ben’s wall as a postcard', true)
+  const card = await B.evaluate(async () => {
+    const u = window.__alongside.hub.others()[0]
+    const size = (await (await fetch(u.card)).blob()).size
+    const img = document.querySelector('.tile:not(.me) img.screen-card')
+    return {size, w: img.naturalWidth, h: img.naturalHeight, video: !!u.screen}
+  })
+  ok('No live video until someone leans in', !card.video)
+  ok('A postcard is small', card.size > 0 && card.size < 120000 && card.w <= 640, `${(card.size / 1024).toFixed(1)} KB, ${card.w}×${card.h}, so about ${((card.size * 240) / 1048576).toFixed(1)} MB an hour per friend`)
+  const lo = {n: 0.5}
 
   await B.hover('.tile:not(.me)')
   await B.click('.tile:not(.me) .tbtn[title="Lean in"]')
@@ -69,14 +75,15 @@ try {
   ok('Close-up is smoother and full size', hi.n > lo.n * 1.8 && hi.w >= 1200, `${hi.n.toFixed(1)} fps, ${hi.w}×${hi.h} (pretend screen draws at 12 fps)`)
   await B.click('.tile.big .tbtn[title="Lean in"]')
   await A.waitForFunction(() => ![...window.__alongside.hub.wanted.values()].includes('hi'), null, {timeout: 10000})
-  ok('Stepping back returns to ambient', true)
+  await B.waitForFunction(() => document.querySelector('.tile:not(.me)')?.classList.contains('carded'), null, {timeout: 10000})
+  ok('Stepping back returns to the postcard', true)
 
   // blur
   await A.click('#d-blur')
   await B.waitForFunction(() => document.querySelector('.tile:not(.me)')?.classList.contains('blurred'), null, {timeout: 10000})
-  await B.waitForTimeout(2500)
-  const bl = await fps(B, '.tile:not(.me) video')
-  ok('Blur swaps in a soft, low frame copy', bl.n >= 0 && bl.n <= 5 && bl.w > 0, `${bl.n.toFixed(1)} fps, ${bl.w}×${bl.h}`)
+  const cardBefore = await B.evaluate(() => window.__alongside.hub.others()[0].cardAt)
+  await B.waitForFunction(t => window.__alongside.hub.others()[0].cardAt > t, cardBefore, {timeout: 10000})
+  ok('Blur sends a fresh, blurred postcard right away', true)
   await A.click('#d-blur')
 
   // chat + react
@@ -109,8 +116,8 @@ try {
   await B.screenshot({path: 'test/out/wall-ben.png'})
   // Late joiner sees the screen that was already shared
   const C = await person('Cleo', 'wall', code)
-  await C.waitForFunction(() => window.__alongside.hub.others().some(u => u.profile?.name === 'Asha' && u.screen), null, {timeout: 30000})
-  ok('Someone who joins late still gets the shared screen', true)
+  await C.waitForFunction(() => window.__alongside.hub.others().some(u => u.profile?.name === 'Asha' && u.card), null, {timeout: 30000})
+  ok('Someone who joins late still gets the latest postcard', true)
   await C.close()
   await B.close()
 

@@ -17,7 +17,9 @@ let focusId = null
 bootSpace({
   space: 'wall',
   title: 'Window Wall',
-  blurb: 'Everyone’s screen sits on the wall, small and slow, so you can glance over like you would at a desk next to you. Lean in on anyone to see it sharp.',
+  blurb: 'Everyone’s screen sits on the wall as a postcard that refreshes every 15 seconds, so you can glance over like you would at a desk next to you. Lean in on anyone to see them live.',
+  // Postcards by default (light on data). Add ?live=1 to stream every screen as slow video instead.
+  postcards: !new URLSearchParams(location.search).has('live'),
   onReady(hub, shell) {
     const render = () => {
       const people = [...hub.users.values()].filter(u => u.profile)
@@ -63,6 +65,10 @@ bootSpace({
     addEventListener('resize', layout)
     shell.onRefresh = render
     hub.on('screen', render)
+    hub.on('card', u => {
+      const t = tiles.get(u.id)
+      if (t) upsertTile(hub, u)
+    })
     hub.on('leave', u => {
       if (u.id === focusId) focusId = null
       render()
@@ -97,6 +103,7 @@ function upsertTile(hub, u) {
   let t = tiles.get(u.id)
   if (!t) {
     const video = h('video', {class: 'screen-live', muted: '', autoplay: '', playsinline: ''})
+    const card = h('img', {class: 'screen-card', alt: ''})
     video.muted = true
     const spark = h('canvas', {class: 'spark', width: 60, height: 18})
     const lean = h('button', {class: 'tbtn', title: 'Lean in', onclick: () => stage.setLeanHandler(u.id, t.el.classList.contains('big') ? false : true)}, '⤢')
@@ -113,7 +120,7 @@ function upsertTile(hub, u) {
     const el = h(
       'article',
       {class: `tile ${u.self ? 'me' : ''}`},
-      h('div', {class: 'glass'}, video, h('div', {class: 'nosig'}, h('div', {class: 'ava'}), h('div', {class: 'nmood'}))),
+      h('div', {class: 'glass'}, card, video, h('div', {class: 'nosig'}, h('div', {class: 'ava'}), h('div', {class: 'nmood'}))),
       h(
         'footer',
         {},
@@ -127,7 +134,7 @@ function upsertTile(hub, u) {
       h('div', {class: 'tools'}, u.self ? null : [lean, poke], pip)
     )
     el.addEventListener('dblclick', () => !u.self && stage.setLeanHandler(u.id, !el.classList.contains('big')))
-    t = {el, video, spark, hist: [], prev: null}
+    t = {el, video, card, spark, hist: [], prev: null}
     tiles.set(u.id, t)
     stage.append(el)
   }
@@ -138,6 +145,12 @@ function upsertTile(hub, u) {
     if (u.screen) t.video.play().catch(() => {})
   }
   t.el.classList.toggle('live', !!u.screen)
+  if (t.cardUrl !== u.card) {
+    t.cardUrl = u.card
+    if (u.card) t.card.src = u.card
+    else t.card.removeAttribute('src')
+  }
+  t.el.classList.toggle('carded', !!u.card && !u.screen)
   t.el.classList.toggle('blurred', !!p.blur)
   updateMeta(t, u)
 }
@@ -151,7 +164,7 @@ function updateMeta(t, u) {
   $('.ava', t.el).textContent = (p.name || '?').slice(0, 1).toUpperCase()
   $('.nmood', t.el).textContent = `${m.icon} ${p.status || m.label} · here ${timeAgo(p.since || Date.now())}`
   const big = t.el.classList.contains('big')
-  $('.q', t.el).textContent = !u.screen ? '' : u.self ? 'you' : p.blur ? 'blurred' : big ? 'close-up' : 'ambient'
+  $('.q', t.el).textContent = !u.screen ? (u.card ? `postcard · ${timeAgo(u.cardAt || Date.now())}` : '') : u.self ? 'you' : p.blur ? 'blurred' : big ? 'live' : 'ambient'
 }
 
 // How busy a screen looks, from tiny frame differences. Shown as a soft sparkline.
