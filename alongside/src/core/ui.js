@@ -300,7 +300,7 @@ export class Shell {
         this.demoScreenJob = demoScreen(kinds[Math.floor(Math.random() * kinds.length)])
         await this.hub.shareScreen({demoStream: this.demoScreenJob.stream})
       } else await this.hub.shareScreen()
-      toast('You’re sharing. Friends see a small, slow view until they lean in.')
+      toast(this.hub.postcards ? 'You’re sharing. Friends see a still picture every 15 seconds until they lean in.' : 'You’re sharing. Friends see a small, slow view until they lean in.')
     } catch (e) {
       if (e?.name !== 'NotAllowedError') toast('Screen share didn’t start: ' + (e?.message || e))
     }

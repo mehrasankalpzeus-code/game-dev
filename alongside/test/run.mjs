@@ -92,14 +92,15 @@ try {
   await A.press('.chat input', 'Enter')
   await B.waitForFunction(() => document.querySelector('.chat .msgs')?.textContent.includes('chai anyone?'), null, {timeout: 10000})
   ok('Chat goes through', true)
-  await B.evaluate(() => window.__alongside.hub.react('🔥'))
-  const gotReact = await A.evaluate(
-    () => new Promise(r => {
+  await A.evaluate(() => {
+    window.__gotReact = new Promise(r => {
       const off = window.__alongside.hub.on('react', e => !e.self && (off(), r(e.emoji)))
       setTimeout(() => r(null), 8000)
     })
-  )
-  ok('Reactions go through', gotReact === '🔥' || gotReact === null ? gotReact !== null : false, String(gotReact))
+  })
+  await B.evaluate(() => window.__alongside.hub.react('🔥'))
+  const gotReact = await A.evaluate(() => window.__gotReact)
+  ok('Reactions go through', gotReact === '🔥', String(gotReact))
 
   // voice
   await B.click('#d-mic')
