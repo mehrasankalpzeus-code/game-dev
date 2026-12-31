@@ -560,3 +560,22 @@ a {
   flex: 1;
   accent-color: #c7a6ff;
 }
+
+/* Desktop app "Float": a small window on top of your work. Keep the dock to icons so it all fits. */
+.floating .dock {
+  gap: 2px;
+  padding: 6px;
+}
+.floating .dock button {
+  min-width: 0;
+  padding: 7px 6px;
+}
+.floating .dock button span,
+.floating .dock .sep,
+.floating #d-demo,
+.floating #d-status {
+  display: none;
+}
+.floating .topbar .pill.live {
+  display: none;
+}

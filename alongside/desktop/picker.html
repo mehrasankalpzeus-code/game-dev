@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+<title>Alongside screen picker</title>
+<style>
+  body{margin:0;background:#0d0b14;color:#f3efe9;font:14px 'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+  header{padding:18px 22px 6px}
+  h1{font:500 22px Georgia,serif;font-style:italic;margin:0 0 4px}
+  p{margin:0;color:#a39cb3}
+  .tabs{display:flex;gap:8px;padding:12px 22px 0}
+  .tabs button{background:#1a1626;color:#d6cfe2;border:1px solid #2c2540;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+  .tabs button.sel{background:#2a2040;border-color:#ffb86b;color:#fff}
+  .grid{flex:1;overflow:auto;padding:14px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start}
+  .s{background:#16121f;border:2px solid #241d34;border-radius:14px;padding:8px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .s:hover,.s:focus{border-color:#ff7eb6;outline:none}
+  .s.sel{border-color:#ffb86b;box-shadow:0 0 0 3px #ffb86b33}
+  .s img.t{width:100%;aspect-ratio:16/10;object-fit:contain;background:#0a0810;border-radius:9px;display:block}
+  .n{display:flex;gap:6px;align-items:center;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .n img{width:16px;height:16px}
+  footer{display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 18px;border-top:1px solid #1f1a2c}
+  footer button{border:0;border-radius:999px;padding:10px 20px;font:600 14px inherit;cursor:pointer}
+  .go{background:linear-gradient(120deg,#ffb86b,#ff7eb6);color:#1a1020}
+  .go:disabled{opacity:.4;cursor:default}
+  .no{background:#1a1626;color:#d6cfe2}
+</style>
+</head>
+<body>
+<header><h1>What should friends see?</h1><p>They see a small, slow view until someone leans in. You can blur it any time.</p></header>
+<div class="tabs"><button data-k="screen" class="sel">Whole screen</button><button data-k="window">One window</button></div>
+<div class="grid" id="g"></div>
+<footer><button class="no" id="no">Cancel</button><button class="go" id="go" disabled>Share</button></footer>
+<script>
+  let all = [], kind = 'screen', chosen = null
+  const g = document.getElementById('g'), go = document.getElementById('go')
+  function draw() {
+    g.replaceChildren()
+    for (const s of all.filter(s => (kind === 'screen') === s.screen)) {
+      const b = document.createElement('button')
+      b.className = 's' + (s.id === chosen ? ' sel' : '')
+      const t = document.createElement('img'); t.className = 't'; t.src = s.thumb; t.alt = ''
+      const n = document.createElement('div'); n.className = 'n'
+      if (s.icon) { const i = document.createElement('img'); i.src = s.icon; i.alt = ''; n.append(i) }
+      n.append(document.createTextNode(s.screen && all.filter(x => x.screen).length === 1 ? 'Your screen' : s.name))
+      b.append(t, n)
+      b.onclick = () => { chosen = s.id; go.disabled = false; draw() }
+      b.ondblclick = () => picker.choose(s.id)
+      g.append(b)
+    }
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    kind = b.dataset.k; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x === b)); draw()
+  })
+  go.onclick = () => chosen && picker.choose(chosen)
+  document.getElementById('no').onclick = () => picker.choose(null)
+  addEventListener('keydown', e => { if (e.key === 'Escape') picker.choose(null); if (e.key === 'Enter' && chosen) picker.choose(chosen) })
+  picker.list().then(l => { all = l; const sc = l.filter(s => s.screen); if (sc.length === 1) { chosen = sc[0].id; go.disabled = false } draw() })
+</script>
+</body>
+</html>

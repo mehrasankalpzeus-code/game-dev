@@ -1,0 +1,43 @@
+{
+  "name": "alongside-desktop",
+  "productName": "Alongside",
+  "version": "0.1.0",
+  "description": "Hang out and work side by side with friends, from anywhere.",
+  "author": "Sankalp Mehra",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir --x64 && makensis -V2 installer.nsi"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.alongside.desktop",
+    "productName": "Alongside",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "picker.html",
+      "picker-preload.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "dir"
+      ]
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  }
+}

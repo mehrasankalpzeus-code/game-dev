@@ -41,3 +41,6 @@ $('#install').onclick = async () => {
   $('#install').hidden = true
 }
 if (matchMedia('(display-mode: standalone)').matches) $('#install').hidden = true
+
+// On a Windows computer (and not already in the app), offer the free desktop app.
+if (/Windows/.test(navigator.userAgent) && !window.alongsideDesktop && !matchMedia('(display-mode: standalone)').matches) $('#winapp').hidden = false

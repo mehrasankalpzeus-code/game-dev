@@ -237,7 +237,7 @@ export class Shell {
       ...extras.map(x => btn(x.id, x.icon, x.label, x.onclick, x.cls || '')),
       btn('d-sound', '🔈', 'Sound', () => this.soundPop()),
       h('i', {class: 'sep'}),
-      btn('d-float', '🪟', 'Float', () => this.floatRoom(), 'hide-sm'),
+      btn('d-float', '🪟', 'Float', () => this.floatRoom(), window.alongsideDesktop ? '' : 'hide-sm'),
       btn('d-demo', '🎭', 'Pretend', () => this.toggleDemo())
     )
     document.body.append(dock)
@@ -610,6 +610,16 @@ export class Shell {
   // A small always-on-top window with everyone's screens, for while you work in other apps.
   async floatRoom() {
     const hub = this.hub
+    // In the desktop app, the window itself shrinks to a corner and stays on top of your work.
+    if (window.alongsideDesktop) {
+      const on = await window.alongsideDesktop.float()
+      $('#d-float')?.classList.toggle('on', on)
+      document.documentElement.classList.toggle('floating', on)
+      const lab = $('#d-float span')
+      if (lab) lab.textContent = on ? 'Unfloat' : 'Float'
+      if (on) toast('Floating on top of your work. Tap Unfloat to go back.')
+      return
+    }
     if (!('documentPictureInPicture' in window)) {
       // Fallback: float one friend's screen with classic picture-in-picture.
       const v = document.querySelector('video.screen-live')

@@ -38,3 +38,11 @@ Open http://localhost:8080/.
 - No TURN server yet, so very strict networks (some phone hotspots, office firewalls) may not connect.
 - Mesh networking: works up to about 8 people a room. More needs a media server (SFU).
 - Phones can join, watch and talk, but phone browsers can't share a screen.
+
+## Windows app (free)
+
+`desktop/` wraps the live site in a small Electron app: its own window, a tray icon, a screen picker, and Float, which pins a narrow window on top of your work. It loads the site, so site updates reach the app without a reinstall.
+
+- Build: `cd desktop && npm install && npm run dist` (needs `nsis`). Output: `dist/Alongside-Setup.exe`.
+- Test: `xvfb-run -a node test/app.mjs` with the site served on port 8080 and the test broker running.
+- It isn't code-signed (signing costs money), so Windows shows "Windows protected your PC" once. Click More info, then Run anyway.
