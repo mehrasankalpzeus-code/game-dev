@@ -13,6 +13,10 @@ Add `?demo=1` to any space to try it alone with pretend friends.
 - Screens, voice and chat go straight between browsers over WebRTC (peer to peer). Public MQTT relays only help people find each other, through [Trystero](https://github.com/dmotz/trystero). Nothing is recorded or stored.
 - Each viewer asks for the quality they need. A screen is sent at 3 fps and half size by default, and at 24 fps full size only to the person who leans in (`RTCRtpSender.setParameters`).
 - Blur sends a soft, 4 fps canvas copy instead of the real screen.
+- Room sound (`src/core/ambience.js`), all made live with Web Audio, no sound files:
+  - Soft keyboard clicks when a friend's screen changes a little, like typing. A screen that changes a lot (scrolling, video) stays quiet.
+  - Voices and keys come from where the friend sits: their tile, their seat, or their spot in the loft.
+  - One shared room radio (café, lo-fi or rain). Anyone can change it, everyone hears it, each person sets their own volume.
 - Installs as an app (PWA) from Chrome or Edge.
 
 ## Run it

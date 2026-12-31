@@ -51,36 +51,6 @@ function streakDays() {
   return n
 }
 
-// Soft rain made from filtered noise, so the room has a sound even when it's quiet.
-let rain = null
-function toggleRain() {
-  if (rain) {
-    rain.ctx.close()
-    rain = null
-    return false
-  }
-  const ctx = new AudioContext()
-  const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-  const d = buf.getChannelData(0)
-  let last = 0
-  for (let i = 0; i < d.length; i++) {
-    const w = Math.random() * 2 - 1
-    last = (last + 0.02 * w) / 1.02
-    d[i] = last * 3.5
-  }
-  const src = ctx.createBufferSource()
-  src.buffer = buf
-  src.loop = true
-  const lp = ctx.createBiquadFilter()
-  lp.type = 'lowpass'
-  lp.frequency.value = 1100
-  const g = ctx.createGain()
-  g.gain.value = 0.35
-  src.connect(lp).connect(g).connect(ctx.destination)
-  src.start()
-  rain = {ctx}
-  return true
-}
 function chime(up = true) {
   const ctx = new AudioContext()
   const notes = up ? [523, 659, 784] : [784, 659, 523]
@@ -103,7 +73,6 @@ bootSpace({
   space: 'focus',
   title: 'Focus Table',
   blurb: 'Sit down, say what you’ll get done, and work side by side on a shared timer. Screens stay soft while you focus. On the break, voices open and you check in.',
-  dockExtras: [{id: 'd-rain', icon: '🌧️', label: 'Rain', onclick: () => $('#d-rain').classList.toggle('on', toggleRain())}],
   onReady(hub, shell) {
     const session = hub.state('session', {phase: 'idle', endsAt: 0, focusMin: 25, breakMin: 5, round: 0})
     let lastPhase = session.get()?.phase || 'idle'
@@ -218,6 +187,14 @@ bootSpace({
       }
       people.forEach((u, i) => seatFor(u, i, people.length))
       seats.dataset.n = String(people.length)
+      // Each friend's voice and keys come from their seat at the table.
+      requestAnimationFrame(() =>
+        tiles.forEach((t, id) => {
+          if (id === hub.selfId) return
+          const r = t.el.getBoundingClientRect()
+          shell.place(id, {pan: (((r.left + r.width / 2) / innerWidth) * 2 - 1) * 0.7})
+        })
+      )
       tick()
     }
     shell.onRefresh = render

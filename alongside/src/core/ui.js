@@ -2,6 +2,7 @@
 // reactions, voice playback and "Float the room" (a window over your other apps).
 import {Hub, params, randomCode, loadMe, saveMe, COLORS} from './room.js'
 import {demoScreen, addDemoCrew} from './demo.js'
+import {Typing, Radio, STATIONS, spatialVoice, busyness} from './ambience.js'
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
 
@@ -130,13 +131,22 @@ export class Shell {
     this.unread = 0
     this.demo = null
     this.demoScreenJob = null
+    this.voices = new Map()
+    this.places = new Map()
+    this.typing = new Typing()
+    this.radio = new Radio()
     this.#topbar(title)
     this.#dock(dockExtras)
     this.#chat()
+    this.#roomSound()
     hub.on('mic', u => this.#playMic(u))
     hub.on('leave', u => {
       this.audio.get(u.id)?.remove()
       this.audio.delete(u.id)
+      this.voices.get(u.id)?.stop()
+      this.voices.delete(u.id)
+      this.typing.drop(u.id)
+      this.places.delete(u.id)
       if (!u.demo) toast(`${u.profile?.name || 'Someone'} stepped out`)
       this.refresh()
     })
@@ -225,6 +235,7 @@ export class Shell {
       btn('d-react', '✨', 'React', () => this.reactPop()),
       btn('d-chat', '💬', 'Chat', () => this.toggleChat()),
       ...extras.map(x => btn(x.id, x.icon, x.label, x.onclick, x.cls || '')),
+      btn('d-sound', '🔈', 'Sound', () => this.soundPop()),
       h('i', {class: 'sep'}),
       btn('d-float', '🪟', 'Float', () => this.floatRoom(), 'hide-sm'),
       btn('d-demo', '🎭', 'Pretend', () => this.toggleDemo())
@@ -446,11 +457,141 @@ export class Shell {
     a.srcObject = u.mic
     a.play().catch(() => toast('Tap anywhere to hear your friends'))
     addEventListener('pointerdown', () => a.play().catch(() => {}), {once: true})
+    // Route the voice through a panner so it comes from where they sit.
+    this.voices.get(u.id)?.stop()
+    this.voices.delete(u.id)
+    if (u.mic?.getAudioTracks().length) {
+      const v = spatialVoice(a, u.mic)
+      if (v) {
+        this.voices.set(u.id, v)
+        this.#applyPlace(u.id)
+      }
+    }
   }
 
   setVolume(id, v) {
-    const a = this.audio.get(id)
-    if (a) a.volume = Math.max(0, Math.min(1, v))
+    this.place(id, {vol: v})
+  }
+
+  // Where a friend is, from your point of view: pan -1 (left) to 1 (right), vol 0 to 1.
+  // Spaces call this; voice and keyboard sounds both follow it.
+  place(id, patch) {
+    const p = {pan: 0, vol: 1, ...this.places.get(id), ...patch}
+    this.places.set(id, p)
+    this.#applyPlace(id)
+  }
+  #applyPlace(id) {
+    const p = this.places.get(id) || {pan: 0, vol: 1}
+    const v = this.voices.get(id)
+    if (v) {
+      v.setVolume(p.vol)
+      v.setPan(p.pan)
+    } else {
+      const a = this.audio.get(id)
+      if (a) a.volume = Math.max(0, Math.min(1, p.vol))
+    }
+    this.typing.set(id, {pan: p.pan, vol: p.vol})
+  }
+
+  // Keyboard clicks and the shared room radio.
+  #roomSound() {
+    // Watch each friend's screen quietly to hear how busy they are.
+    const eyes = new Map()
+    setInterval(() => {
+      const seen = new Set()
+      for (const u of this.hub.others()) {
+        if (!u.screen) continue
+        seen.add(u.id)
+        let e = eyes.get(u.id)
+        if (!e) {
+          const v = document.createElement('video')
+          v.muted = true
+          v.playsInline = true
+          e = {v, ref: {}, smooth: 0}
+          eyes.set(u.id, e)
+        }
+        if (e.v.srcObject !== u.screen) {
+          e.v.srcObject = u.screen
+          e.v.play().catch(() => {})
+          e.ref = {}
+        }
+        const raw = busyness(e.v, e.ref)
+        e.smooth = e.smooth * 0.6 + raw * 0.4
+        this.typing.set(u.id, {level: e.smooth})
+      }
+      for (const [id, e] of eyes)
+        if (!seen.has(id)) {
+          e.v.srcObject = null
+          eyes.delete(id)
+          this.typing.set(id, {level: 0})
+        }
+      this.busy = Object.fromEntries([...eyes].map(([id, e]) => [id, +e.smooth.toFixed(3)]))
+    }, 300)
+
+    // One station for the whole room. Anyone can change it; each person sets their own volume.
+    this.radioState = this.hub.state('radio', {station: 'off', by: ''})
+    const apply = (s, fromOther) => {
+      const st = STATIONS[s?.station] ? s.station : 'off'
+      if (st === this.radio.station) return
+      this.radio.play(st)
+      $('#d-sound')?.classList.toggle('on', st !== 'off')
+      const ic = $('#d-sound .ic')
+      if (ic) ic.textContent = st === 'off' ? '🔈' : STATIONS[st].icon
+      if (fromOther && s.by) toast(st === 'off' ? `${s.by} turned the room sound off` : `${s.by} put on ${STATIONS[st].label} for the room`)
+    }
+    this.radioState.onChange(s => apply(s, true))
+    apply(this.radioState.get(), false)
+    this.setStation = st => {
+      const s = {station: st, by: this.hub.profileState.get().name || ''}
+      this.radioState.set(s)
+      apply(s, false)
+    }
+  }
+
+  soundPop() {
+    const cur = this.radio.station
+    const vol = h('input', {type: 'range', min: 0, max: 1, step: 0.05, value: this.radio.mine, class: 'slider'})
+    vol.oninput = () => this.radio.setVolume(+vol.value)
+    const label = () => (this.typing.on ? '⌨️ Friends typing: on' : '⌨️ Friends typing: off')
+    const typingBtn = h(
+      'button',
+      {
+        class: `chip ${this.typing.on ? 'sel' : ''}`,
+        id: 'typing-toggle',
+        onclick: () => {
+          this.typing.setOn(!this.typing.on)
+          typingBtn.classList.toggle('sel', this.typing.on)
+          typingBtn.textContent = label()
+        }
+      },
+      label()
+    )
+    this.pop(
+      'sound',
+      h('h4', {}, 'Room sound'),
+      h('p', {class: 'muted small'}, 'Everyone in the room hears the same one.'),
+      h(
+        'div',
+        {class: 'row'},
+        Object.entries(STATIONS).map(([k, s]) =>
+          h(
+            'button',
+            {
+              class: `chip ${cur === k ? 'sel' : ''}`,
+              'data-station': k,
+              onclick: () => {
+                this.setStation(k)
+                this.closePop()
+              }
+            },
+            `${s.icon} ${s.label}`
+          )
+        )
+      ),
+      h('label', {class: 'vol'}, h('span', {}, 'Volume, just for you'), vol),
+      h('div', {class: 'row'}, typingBtn),
+      h('p', {class: 'muted small'}, 'You hear soft keys when a friend’s screen is busy.')
+    )
   }
 
   toggleDemo(force) {

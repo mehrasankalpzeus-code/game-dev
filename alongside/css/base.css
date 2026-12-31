@@ -542,3 +542,21 @@ a {
 [hidden] {
   display: none !important;
 }
+
+/* Room sound pop */
+.pop p.small {
+  font-size: 12.5px;
+  margin: 2px 0 10px;
+}
+.pop .vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pop .vol .slider {
+  flex: 1;
+  accent-color: #c7a6ff;
+}

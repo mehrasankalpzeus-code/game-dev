@@ -726,13 +726,16 @@ function frame() {
         app.hub.pose({x: +me.pos.x.toFixed(2), z: +me.pos.z.toFixed(2), ry: +me.ry.toFixed(2)})
       }
     }
-    // Voices get louder as you walk closer.
+    // Voices get louder as you walk closer, and come from their side.
     if (me && now - volTick > 250) {
       volTick = now
       for (const [id, av] of avatars) {
         if (av === me) continue
         const d = av.pos.distanceTo(me.pos)
-        app.shell.setVolume(id, d < 3 ? 1 : Math.max(0.04, 1 - (d - 3) / 10))
+        // Left or right of where you're looking, so voices and keys come from their side of the room.
+        const rel = av.pos.clone().applyMatrix4(camera.matrixWorldInverse)
+        const pan = Math.max(-0.85, Math.min(0.85, rel.x / Math.max(1.5, Math.hypot(rel.x, rel.z))))
+        app.shell.place(id, {vol: d < 3 ? 1 : Math.max(0.04, 1 - (d - 3) / 10), pan})
       }
     }
     // Camera

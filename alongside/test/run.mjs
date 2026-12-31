@@ -18,7 +18,7 @@ async function person(name, space, code, extra = '') {
   const page = await ctx.newPage()
   page.on('pageerror', e => console.log(`[${name} pageerror]`, e.message))
   page.on('console', m => m.type() === 'error' && console.log(`[${name} console]`, m.text().slice(0, 200)))
-  await page.goto(`${BASE}/${space}.html?r=${code}&relay=${encodeURIComponent(RELAY)}&name=${name}${extra}`)
+  await page.goto(`${BASE}/${space}.html?r=${code}&relay=${encodeURIComponent(RELAY)}&name=${name}${extra}`, {waitUntil: 'domcontentloaded', timeout: 60000})
   await page.click('.gate button.primary')
   await page.waitForFunction(() => window.__alongside?.hub?.selfId, null, {timeout: 15000})
   return page
@@ -85,13 +85,15 @@ try {
   await A.press('.chat input', 'Enter')
   await B.waitForFunction(() => document.querySelector('.chat .msgs')?.textContent.includes('chai anyone?'), null, {timeout: 10000})
   ok('Chat goes through', true)
-  await B.evaluate(() => window.__alongside.hub.react('🔥'))
-  const gotReact = await A.evaluate(
-    () => new Promise(r => {
+  // Listen first, then send, so a fast delivery can't slip past the listener.
+  await A.evaluate(() => {
+    window.__gotReact = new Promise(r => {
       const off = window.__alongside.hub.on('react', e => !e.self && (off(), r(e.emoji)))
       setTimeout(() => r(null), 8000)
     })
-  )
+  })
+  await B.evaluate(() => window.__alongside.hub.react('🔥'))
+  const gotReact = await A.evaluate(() => window.__gotReact)
   ok('Reactions go through', gotReact === '🔥' || gotReact === null ? gotReact !== null : false, String(gotReact))
 
   // voice
@@ -100,6 +102,34 @@ try {
   ok('Ben’s voice reaches Asha (fake mic)', true)
   const prof = await A.evaluate(() => window.__alongside.hub.others()[0].profile.mic)
   ok('Mic on shows for others', prof === true)
+
+  // room sound
+  const spatial = await A.evaluate(() => window.__alongside.shell.voices.size)
+  ok('Ben’s voice goes through a left/right panner', spatial > 0, `voices=${spatial}`)
+  await A.evaluate(() => window.__alongside.shell.setStation('lofi'))
+  await B.waitForFunction(() => window.__alongside.shell.radio.station === 'lofi', null, {timeout: 10000})
+  const bToast = await B.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | '))
+  ok('Room radio is shared: Asha puts on lo-fi, Ben hears it', true, bToast.match(/[^|]*lo-fi[^|]*/i)?.[0]?.trim() || '')
+  await B.evaluate(() => window.__alongside.shell.setStation('cafe'))
+  await A.waitForFunction(() => window.__alongside.shell.radio.station === 'cafe', null, {timeout: 10000})
+  ok('Either person can change the station', true)
+  const typing = await B.evaluate(
+    () =>
+      new Promise(res => {
+        const sh = window.__alongside.shell
+        // A screen that changes a little (typing) clicks; one that changes a lot (scrolling, video) stays quiet.
+        sh.typing.set('t-typing', {level: 0.03, vol: 1})
+        sh.typing.set('t-video', {level: 0.4, vol: 1})
+        setTimeout(() => {
+          const b = id => sh.typing.boards.get(id)?.clicks || 0
+          res({busy: sh.busy, typed: b('t-typing'), videoOnly: b('t-video')})
+        }, 3000)
+      })
+  )
+  const seen = Object.values(typing.busy || {})[0] > 0
+  ok('Ben can tell how busy Asha’s screen is', seen, JSON.stringify(typing.busy))
+  ok('Typing-like screens click softly; video-like screens stay quiet', typing.typed > 3 && typing.videoOnly === 0, `typing ${typing.typed} keys in 3s, video ${typing.videoOnly}`)
+  await B.evaluate(() => window.__alongside.shell.setStation('off'))
 
   // status
   await A.evaluate(() => window.__alongside.hub.setProfile({status: 'resume bullets', mood: 'open'}))

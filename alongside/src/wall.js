@@ -87,6 +87,11 @@ bootSpace({
         const u = hub.users.get(id)
         if (u) updateMeta(t, u)
         sampleActivity(t)
+        if (u && !u.self) {
+          const r = t.el.getBoundingClientRect()
+          const pan = ((r.left + r.width / 2) / innerWidth) * 2 - 1
+          shell.place(id, {pan: pan * 0.7})
+        }
       })
     }, 2000)
     render()
