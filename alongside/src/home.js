@@ -43,4 +43,12 @@ $('#install').onclick = async () => {
 if (matchMedia('(display-mode: standalone)').matches) $('#install').hidden = true
 
 // On a Windows computer (and not already in the app), offer the free desktop app.
-if (/Windows/.test(navigator.userAgent) && !window.alongsideDesktop && !matchMedia('(display-mode: standalone)').matches) $('#winapp').hidden = false
+// The button only shows once a GitHub release with the installer exists.
+if (/Windows/.test(navigator.userAgent) && !window.alongsideDesktop && !matchMedia('(display-mode: standalone)').matches) {
+  fetch('https://api.github.com/repos/mehrasankalpzeus-code/game-dev/releases/latest')
+    .then(r => (r.ok ? r.json() : null))
+    .then(rel => {
+      if (rel?.assets?.some(a => a.name === 'Alongside-Setup.exe')) $('#winapp').hidden = false
+    })
+    .catch(() => {})
+}
